@@ -35,6 +35,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    // Lint haalt bij elke build extra pakketten van Maven Central; dat liep vast op rate limits (HTTP 429).
+    lint { checkReleaseBuilds = false }
 }
 
 dependencies {
