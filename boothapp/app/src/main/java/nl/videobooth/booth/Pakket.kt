@@ -93,8 +93,26 @@ object Opslag {
     fun pakkettenMap(ctx: Context) = File(root(ctx), "pakketten").also { it.mkdirs() }
     fun logMap(ctx: Context) = File(root(ctx), "logboek").also { it.mkdirs() }
 
-    fun demo(ctx: Context): Pakket =
-        Pakket.parse("demo", null, ctx.assets.open("demo/pakket.txt").bufferedReader().readText())
+    /** Ingebouwde demo; de voice-over (stem Koers, Artlist) wordt naar de app-map gekopieerd. */
+    fun demo(ctx: Context): Pakket {
+        val d = File(ctx.filesDir, "demo").also { it.mkdirs() }
+        kopieerAssets(ctx, d)
+        return Pakket.parse("demo", d, ctx.assets.open("demo/pakket.txt").bufferedReader().readText())
+    }
+
+    private fun kopieerAssets(ctx: Context, naar: File, overslaan: Set<String> = emptySet()) {
+        try {
+            ctx.assets.list("demo")?.filter { it !in overslaan }?.forEach { naam ->
+                val f = File(naar, naam)
+                val fd = try { ctx.assets.openFd("demo/$naam") } catch (_: Exception) { null }
+                val size = fd?.length ?: -1L
+                fd?.close()
+                if (!f.isFile || (size >= 0 && f.length() != size)) {
+                    ctx.assets.open("demo/$naam").use { inp -> f.outputStream().use { inp.copyTo(it) } }
+                }
+            }
+        } catch (_: Exception) { }
+    }
 
     /** Alle pakketten: eerst de ingebouwde demo, dan de mappen op de tablet. */
     fun pakketten(ctx: Context): List<Pakket> {
@@ -121,9 +139,7 @@ object Opslag {
         if (voorbeeld.exists()) return
         try {
             voorbeeld.mkdirs()
-            ctx.assets.open("demo/pakket.txt").use { inp ->
-                File(voorbeeld, "pakket.txt").outputStream().use { inp.copyTo(it) }
-            }
+            kopieerAssets(ctx, voorbeeld, setOf("LEESMIJ.txt"))
             ctx.assets.open("demo/LEESMIJ.txt").use { inp ->
                 File(map, "LEESMIJ.txt").outputStream().use { inp.copyTo(it) }
             }
