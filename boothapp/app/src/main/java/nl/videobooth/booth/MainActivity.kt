@@ -164,10 +164,11 @@ class MainActivity : Activity(), ArduinoListener {
         fun font(file: String, settings: String): Typeface = try {
             Typeface.Builder(assets, "fonts/$file").setFontVariationSettings(settings).build()
         } catch (_: Exception) { Typeface.DEFAULT }
-        serif = font("Fraunces.ttf", "'wght' 400, 'opsz' 96, 'SOFT' 0, 'WONK' 0")
-        sans = font("Inter.ttf", "'wght' 400")
-        sansMedium = font("Inter.ttf", "'wght' 500")
-        sansBold = font("Inter.ttf", "'wght' 600")
+        // Lettertype B "halfvet" (gekozen 2026-12-20): beter leesbaar op afstand
+        serif = font("Fraunces.ttf", "'wght' 600, 'opsz' 96, 'SOFT' 0, 'WONK' 0")
+        sans = font("Inter.ttf", "'wght' 500")
+        sansMedium = font("Inter.ttf", "'wght' 600")
+        sansBold = font("Inter.ttf", "'wght' 700")
     }
 
     private fun laadPakket() {
