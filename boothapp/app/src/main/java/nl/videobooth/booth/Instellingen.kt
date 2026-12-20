@@ -34,6 +34,10 @@ class Instellingen(ctx: Context) {
     var aftelSec: Int
         get() = p.getInt("aftel", 10)
         set(v) = p.edit().putInt("aftel", v).apply()
+    /** Aftellen (3, 2, 1) na Volgende vraag, zodat mensen weer goed gaan zitten. */
+    var zitSec: Int
+        get() = p.getInt("zit", 3)
+        set(v) = p.edit().putInt("zit", v).apply()
     /** Volume in procenten van het maximum. */
     var volume: Int
         get() = p.getInt("volume", 80)

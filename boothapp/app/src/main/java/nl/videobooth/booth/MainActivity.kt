@@ -74,7 +74,7 @@ class MainActivity : Activity(), ArduinoListener {
 
     // ---------------- toestand ----------------
     private enum class Fase {
-        VERBINDEN, STARTCHECK, KLAAR, CAMERA_START, INTRO, VRAAG, ANTWOORD, NOG_KLAAR,
+        VERBINDEN, STARTCHECK, KLAAR, CAMERA_START, INTRO, VRAAG, ANTWOORD, NOG_KLAAR, KLAARZITTEN,
         AFSLUITING, AFTELLEN, CAMERA_STOP, STORING
     }
 
@@ -252,7 +252,7 @@ class MainActivity : Activity(), ArduinoListener {
     // ======================================================================
 
     private fun inSessie() = fase in setOf(
-        Fase.CAMERA_START, Fase.INTRO, Fase.VRAAG, Fase.ANTWOORD, Fase.NOG_KLAAR,
+        Fase.CAMERA_START, Fase.INTRO, Fase.VRAAG, Fase.ANTWOORD, Fase.NOG_KLAAR, Fase.KLAARZITTEN,
         Fase.AFSLUITING, Fase.AFTELLEN, Fase.CAMERA_STOP
     )
 
@@ -341,7 +341,31 @@ class MainActivity : Activity(), ArduinoListener {
         if (fase != Fase.ANTWOORD && fase != Fase.NOG_KLAAR) return
         speaker.stop()
         log.add("volgende")
-        if (vraag + 1 < pakket.vragen.size) stelVraag(vraag + 1) else afsluiting()
+        if (vraag + 1 < pakket.vragen.size) klaarZitten() else afsluiting()
+    }
+
+    /** Korte pauze met 3, 2, 1 zodat iedereen weer goed kan gaan zitten. */
+    private var zitRest = 0
+
+    private fun klaarZitten() {
+        zitRest = prefs.zitSec
+        if (zitRest <= 0) { stelVraag(vraag + 1); return }
+        zetFase(Fase.KLAARZITTEN)
+        log.add("klaarzitten", "${zitRest}s")
+        zitTik()
+    }
+
+    private fun zitTik() {
+        later(1000) {
+            zitRest--
+            if (zitRest <= 0) stelVraag(vraag + 1)
+            else { zitCijfer?.text = zitRest.toString(); zitCijfer?.animate()?.cancel(); zitCijfer?.let { pop(it) }; zitTik() }
+        }
+    }
+
+    private fun pop(v: View) {
+        v.scaleX = 1.25f; v.scaleY = 1.25f; v.alpha = 0.4f
+        v.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(350).start()
     }
 
     private fun herhaal() {
@@ -478,6 +502,7 @@ class MainActivity : Activity(), ArduinoListener {
         if (adminOpen) return
         stopAnimaties()
         ring = null
+        zitCijfer = null
         val w = root.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
         val h = root.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
         scale = minOf(w / 1280f, h / 800f)
@@ -494,6 +519,7 @@ class MainActivity : Activity(), ArduinoListener {
             Fase.INTRO -> schermIntro()
             Fase.VRAAG -> schermVraag()
             Fase.ANTWOORD, Fase.NOG_KLAAR -> schermAntwoord()
+            Fase.KLAARZITTEN -> schermKlaarZitten()
             Fase.AFSLUITING, Fase.AFTELLEN, Fase.CAMERA_STOP -> schermAfsluiting()
             Fase.STORING -> schermStoring(
                 "Even pauze", "Roep even een\nmedewerker.",
@@ -733,6 +759,24 @@ class MainActivity : Activity(), ArduinoListener {
         frame(true, mid, voetRij(voortgang(vraag + 1), null))
     }
 
+    // ---- 4b aftellen naar de volgende vraag ----
+    private var zitCijfer: TextView? = null
+
+    private fun schermKlaarZitten() {
+        val tekst = col(eyebrow("Zo meteen vraag ${vraag + 2} van ${pakket.vragen.size}"), h1("Ga weer\ngoed zitten."),
+            lead("De volgende vraag komt eraan."))
+        val mid = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        mid.addView(tekst, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val cijfer = tv(zitRest.toString(), 220f, cGreen, serif, 1f).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, 0, pxi(40f), 0)
+        }
+        zitCijfer = cijfer
+        mid.addView(cijfer, LinearLayout.LayoutParams(pxi(300f), ViewGroup.LayoutParams.WRAP_CONTENT))
+        frame(true, mid, voetRij(voortgang(vraag + 1), foot("Camera loopt door")))
+        pop(cijfer)
+    }
+
     // ---- 5 afsluiting ----
     private var ring: Ring? = null
 
@@ -899,6 +943,7 @@ class MainActivity : Activity(), ArduinoListener {
         page.addView(stepper("Stilte na een vraag, dan vraagt de stem of ze klaar zijn", prefs.stilteSec, "s", 30, 600, 15) { prefs.stilteSec = it })
         page.addView(stepper("Daarna wachten tot de afsluiting", prefs.nogKlaarSec, "s", 10, 120, 5) { prefs.nogKlaarSec = it })
         page.addView(stepper("Maximale sessieduur", prefs.maxSessieMin, "min", 3, 60, 1) { prefs.maxSessieMin = it })
+        page.addView(stepper("Aftellen voor de volgende vraag (0 = uit)", prefs.zitSec, "s", 0, 10, 1) { prefs.zitSec = it })
         page.addView(stepper("Aftellen na de afsluiting", prefs.aftelSec, "s", 3, 30, 1) { prefs.aftelSec = it })
         page.addView(stepper("Volume", prefs.volume, "%", 10, 100, 5) { prefs.volume = it; zetVolume() })
         val tRow = wrapRij()
