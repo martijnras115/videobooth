@@ -62,6 +62,9 @@ class MainActivity : Activity(), ArduinoListener {
     private lateinit var sansMedium: Typeface
     private lateinit var sansBold: Typeface
     private var scale = 1f
+    // Tekstgrootte "Groot" (gekozen 2026-12-20): titels x1.2, overige tekst x1.35
+    private val T = 1.2f
+    private val B = 1.35f
 
     // ---------------- onderdelen ----------------
     private lateinit var prefs: Instellingen
@@ -566,7 +569,7 @@ class MainActivity : Activity(), ArduinoListener {
         }
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(pxi(72f), pxi(56f), pxi(72f), pxi(56f))
+            setPadding(pxi(64f), pxi(40f), pxi(64f), pxi(40f))
         }
         val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         val logo = tv("MEO · VIDEOBOOTH", 15f, cInk, sansBold).apply {
@@ -594,7 +597,7 @@ class MainActivity : Activity(), ArduinoListener {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(cRed) }
         }
         row.addView(dot, LinearLayout.LayoutParams(pxi(10f), pxi(10f)).apply { rightMargin = pxi(10f) })
-        row.addView(tv("Camera loopt", 16f, cTop, sans))
+        row.addView(tv("Camera loopt", 16f * B, cTop, sans))
         anim(0f, 1f, 1600, ValueAnimator.REVERSE) { dot.alpha = 0.35f + 0.65f * it }
         return row
     }
@@ -605,19 +608,19 @@ class MainActivity : Activity(), ArduinoListener {
     }
 
     private fun eyebrow(text: String, color: Int = cGreen) =
-        tv(text, 20f, color, sansBold).apply { letterSpacing = 0.02f; setPadding(0, 0, 0, pxi(22f)) }
+        tv(text, 20f * B, color, sansBold).apply { letterSpacing = 0.02f; setPadding(0, 0, 0, pxi(14f)) }
 
-    private fun h1(text: String) = tv(text, 76f, cInk, serif, 1.08f).apply { letterSpacing = -0.01f }
-    private fun h2(text: String) = tv(text, 60f, cInk, serif, 1.15f).apply { maxWidth = pxi(1000f) }
-    private fun lead(text: String) = tv(text, 24f, cMuted, sans, 1.5f).apply {
-        maxWidth = pxi(760f); setPadding(0, pxi(24f), 0, 0)
+    private fun h1(text: String) = tv(text, 76f * T, cInk, serif, 1.08f).apply { letterSpacing = -0.01f }
+    private fun h2(text: String) = tv(text, 60f * T, cInk, serif, 1.15f).apply { maxWidth = pxi(1150f) }
+    private fun lead(text: String) = tv(text, 24f * B, cMuted, sans, 1.5f).apply {
+        maxWidth = pxi(760f * B); setPadding(0, pxi(16f), 0, 0)
     }
-    private fun foot(text: String) = tv(text, 17f, cSoft, sans)
+    private fun foot(text: String) = tv(text, 17f * B, cSoft, sans)
 
     private fun groeneKnop(text: String, onClick: () -> Unit): View {
-        val b = tv("$text   →", 30f, Color.WHITE, sansBold).apply {
+        val b = tv("$text   →", 30f * B, Color.WHITE, sansBold).apply {
             gravity = Gravity.CENTER
-            setPadding(pxi(54f), pxi(30f), pxi(54f), pxi(30f))
+            setPadding(pxi(54f * B), pxi(30f * B), pxi(54f * B), pxi(30f * B))
             background = GradientDrawable().apply { cornerRadius = px(999f); setColor(cGreen) }
             elevation = px(10f)
             isClickable = true
@@ -628,7 +631,7 @@ class MainActivity : Activity(), ArduinoListener {
     }
 
     private fun ghostKnop(text: String, onClick: () -> Unit): View {
-        val b = tv(text, 22f, cMuted, sans).apply {
+        val b = tv(text, 22f * B, cMuted, sansMedium).apply {
             gravity = Gravity.CENTER
             setPadding(pxi(30f), pxi(20f), pxi(30f), pxi(20f))
             background = GradientDrawable().apply {
@@ -652,7 +655,7 @@ class MainActivity : Activity(), ArduinoListener {
 
     private fun rij(vararg views: View): LinearLayout = LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(0, pxi(48f), 0, 0)
+        setPadding(0, pxi(32f), 0, 0)
         views.forEachIndexed { i, v -> addView(v, lp().apply { if (i > 0) leftMargin = pxi(24f) }) }
     }
 
@@ -720,16 +723,16 @@ class MainActivity : Activity(), ArduinoListener {
         val mid = col(h1(pakket.welkomTitel), lead(pakket.welkomTekst))
         mid.addView(rij(groeneKnop("Begin met de vragen") { startSessie() }), lp())
         if (pakket.toestemming.isNotBlank()) {
-            val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, pxi(28f), 0, 0) }
-            val check = tv("✓", 17f, Color.WHITE, sansBold).apply {
+            val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, pxi(20f), 0, 0) }
+            val check = tv("✓", 17f * B, Color.WHITE, sansBold).apply {
                 gravity = Gravity.CENTER
                 background = GradientDrawable().apply { cornerRadius = px(7f); setColor(cGreen) }
             }
-            row.addView(check, LinearLayout.LayoutParams(pxi(26f), pxi(26f)).apply { rightMargin = pxi(14f) })
-            row.addView(tv(pakket.toestemming, 19f, cMuted, sans).apply { maxWidth = pxi(820f) })
+            row.addView(check, LinearLayout.LayoutParams(pxi(26f * B), pxi(26f * B)).apply { rightMargin = pxi(14f) })
+            row.addView(tv(pakket.toestemming, 19f * B, cMuted, sans).apply { maxWidth = pxi(1100f) })
             mid.addView(row, lp())
         }
-        frame(false, mid, foot(pakket.duur), boog = true)
+        frame(false, mid, foot(pakket.duur), boog = false)
     }
 
     // ---- 2 intro ----
@@ -803,7 +806,7 @@ class MainActivity : Activity(), ArduinoListener {
     // ---- 6 storing ----
     private fun schermStoring(boven: String, titel: String, uitleg: String, code: String, knop: Boolean) {
         val mid = col(eyebrow(boven, cRed), h1(titel), lead(uitleg))
-        val voet = voetRij(foot(code), if (knop) tv("Medewerker: opnieuw proberen", 17f, cSoft, sans).apply {
+        val voet = voetRij(foot(code), if (knop) tv("Medewerker: opnieuw proberen", 17f * B, cSoft, sans).apply {
             setPadding(pxi(20f), pxi(14f), 0, pxi(14f))
             setOnClickListener { opnieuw() }
         } else null)
