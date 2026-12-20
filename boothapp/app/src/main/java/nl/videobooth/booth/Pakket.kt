@@ -93,7 +93,7 @@ object Opslag {
     fun pakkettenMap(ctx: Context) = File(root(ctx), "pakketten").also { it.mkdirs() }
     fun logMap(ctx: Context) = File(root(ctx), "logboek").also { it.mkdirs() }
 
-    /** Ingebouwde demo; de voice-over (stem Koers, Artlist) wordt naar de app-map gekopieerd. */
+    /** Ingebouwde demo; de voice-over (stem Gewaardeerd, Artlist) wordt naar de app-map gekopieerd. */
     fun demo(ctx: Context): Pakket {
         val d = File(ctx.filesDir, "demo").also { it.mkdirs() }
         kopieerAssets(ctx, d)
