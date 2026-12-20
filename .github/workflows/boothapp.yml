@@ -1,0 +1,40 @@
+name: Build booth app
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["boothapp/**", ".github/workflows/boothapp.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build APK
+        working-directory: boothapp
+        run: gradle --no-daemon assembleRelease
+      - name: Rename APK
+        run: cp boothapp/app/build/outputs/apk/release/app-release.apk videobooth.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: videobooth-apk
+          path: videobooth.apk
+      - name: Publish as release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-latest
+          name: Videobooth app (laatste versie)
+          body: "Videobooth app, gebouwd van ${{ github.ref_name }} (${{ github.sha }}), build ${{ github.run_number }}."
+          prerelease: true
+          files: videobooth.apk

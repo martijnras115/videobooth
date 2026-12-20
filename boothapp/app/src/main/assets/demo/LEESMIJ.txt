@@ -1,0 +1,36 @@
+VIDEOBOOTH - VRAGENPAKKETTEN
+============================
+
+Elke map hier is een vragenpakket voor een klant, bijvoorbeeld:
+
+  pakketten/
+    meo-jubileum/
+      pakket.txt
+      intro.mp3
+      vraag1.mp3
+      vraag2.mp3
+      ...
+      nogklaar.mp3
+      afsluiting.mp3
+
+pakket.txt bevat per regel een instelling:
+
+  naam:        naam in het beheerscherm
+  welkom:      grote titel op het startscherm (\n = nieuwe regel)
+  uitleg:      tekst onder de titel ({aantal} = aantal vragen)
+  toestemming: zin over het gebruik van de opname (leeg laten = niet tonen)
+  duur:        regel onderaan het startscherm
+  intro:       tekst van de intro (standaard de vaste intro)
+  afsluiting:  tekst van de afsluiting (standaard de vaste afsluiting)
+  bedankt:     grote titel op het afsluitscherm
+  nogklaar:    wat de stem zegt als het lang stil blijft
+  vraag:       een vraag; zet elke vraag op een eigen regel, in volgorde
+
+Audio is optioneel (mp3, m4a, wav of ogg). De naam van het bestand bepaalt
+waar het hoort: intro, vraag1, vraag2, ..., nogklaar, afsluiting.
+Ontbreekt een bestand, dan leest de tablet de tekst zelf voor.
+
+De map "voorbeeld" is een kopie van de demo. Kopieer hem, geef de kopie een
+eigen naam en pas pakket.txt aan. Kies het pakket daarna in het beheerscherm.
+
+Het logboek met tijden per sessie staat in de map logboek (een CSV per dag).

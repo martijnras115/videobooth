@@ -1,0 +1,14 @@
+# Videobooth vragenpakket
+# Regels met # zijn uitleg en doen niets. Zie LEESMIJ.txt in de map pakketten.
+
+naam: Demo (voorbeeld)
+welkom: Welkom.\nVertel het ons.
+uitleg: Je krijgt {aantal} korte vragen te horen. Antwoord zoals het voor jou voelt, alleen of samen.
+toestemming: Ik vind het goed dat deze opname wordt gebruikt voor het jubileum.
+duur: Duurt ongeveer 5 minuten
+
+vraag: Hoe ben je ooit bij ons terechtgekomen?
+vraag: Welk moment met je collega's vergeet je nooit meer?
+vraag: Wat maakt dit werk voor jou de moeite waard?
+vraag: Wat wil je de organisatie meegeven voor de komende jaren?
+vraag: Wie wil je nog bedanken, en waarvoor?
